@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
-      SERVICE_NAME: tg2-schedule-bot
+      SERVICE_NAME: tg2-spbgasu-bot
     steps:
       - name: Trigger Render deploy via API
         run: |

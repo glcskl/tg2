@@ -15,7 +15,7 @@ jobs:
     env:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-      SERVICE_NAME: tg2-schedule-bot
+      SERVICE_NAME: tg2-spbgasu-bot
       REPO_URL: https://github.com/glcskl/tg2
       BRANCH: main
     steps:
