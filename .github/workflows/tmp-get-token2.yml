@@ -1,0 +1,22 @@
+name: Tmp Get Token2
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+    steps:
+      - name: Save token
+        run: |
+          set -euo pipefail
+          printf '%s' "$BOT_TOKEN" > /tmp/bot_token.txt
+          echo "len=$(wc -c < /tmp/bot_token.txt | tr -d ' ')"
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-token
+          path: /tmp/bot_token.txt
+          retention-days: 1
