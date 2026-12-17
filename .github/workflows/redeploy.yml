@@ -26,13 +26,27 @@ jobs:
             exit 1
           fi
 
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -X POST \
+          echo "=== Service status ==="
+          svc=$(curl -s --max-time 60 -H "$AUTH" "$API/services/$service_id")
+          echo "$svc" | jq -r '{name: .name, suspended: .suspended, suspenders: .suspenders}' || true
+
+          echo "=== Attempt resume (in case service is suspended) ==="
+          resume_code=$(curl -s -o /tmp/resume_body.txt -w "%{http_code}" --max-time 60 -X POST \
+            -H "$AUTH" "$API/services/$service_id/resume")
+          echo "Resume HTTP $resume_code"
+          cat /tmp/resume_body.txt || true
+          echo
+
+          echo "=== Trigger deploy ==="
+          code=$(curl -s -o /tmp/deploy_body.txt -w "%{http_code}" --max-time 60 -X POST \
             -H "$AUTH" -H "Content-Type: application/json" \
             -d '{"clearCache": "do_not_clear"}' \
             "$API/services/$service_id/deploys")
           echo "Deploy HTTP $code"
-          if [ "$code" = "409" ]; then
-            echo "::warning::Render returned 409 — service may be suspended. Resume it in the Render dashboard first."
-            exit 0
+          cat /tmp/deploy_body.txt || true
+          echo
+          if [ "$code" = "409" ] || [ "$code" = "400" ]; then
+            echo "::error::Render returned $code — service may be suspended. Resume it manually in the Render dashboard: https://dashboard.render.com/web/$service_id"
+            exit 1
           fi
           if [ "$code" != "201" ] && [ "$code" != "200" ]; then exit 1; fi
